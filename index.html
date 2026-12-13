@@ -149,6 +149,32 @@
     </div>
   </section>
 
+  <!-- FACE -->
+  <section id="tab-face" class="hidden">
+    <div class="win">
+      <div class="tag">[ Face scan ]</div>
+      <p class="muted">Use a front-facing photo: head level, neutral expression, even light, no glasses, hair off the forehead. The on-device scan never leaves your phone.</p>
+      <div class="row between">
+        <button class="primary" id="facePick">Take / upload photo</button>
+        <label class="inline"><input type="checkbox" id="faceSave" checked> Save to timeline</label>
+      </div>
+      <input id="faceFile" type="file" accept="image/*" capture="user" class="hidden">
+      <p class="muted" id="faceStatus"></p>
+      <canvas id="faceCanvas" class="hidden" style="width:100%;border-radius:4px;border:1px solid #1d3a7a"></canvas>
+    </div>
+    <div id="faceResult"></div>
+    <div class="win">
+      <h2>Progress timeline</h2>
+      <div id="faceTimeline"></div>
+    </div>
+    <div class="win">
+      <h2>AI settings</h2>
+      <p class="muted">Optional. Needs your own Anthropic API key (console.anthropic.com). The key is stored only on this device, and only the photo you choose to analyse is sent.</p>
+      <div class="row"><input id="apiKey" type="password" placeholder="sk-ant-…" autocomplete="off">
+        <button id="apiKeySave">Save</button><button id="apiKeyClear" class="ghost">Clear</button></div>
+    </div>
+  </section>
+
   <!-- LOG -->
   <section id="tab-log" class="hidden">
     <div class="win">
@@ -172,6 +198,7 @@
   <button data-tab="status" class="on">Status</button>
   <button data-tab="quests">Quests</button>
   <button data-tab="shop">Shop</button>
+  <button data-tab="face">Face</button>
   <button data-tab="log">Log</button>
 </nav>
 
@@ -419,7 +446,8 @@ function init() {
   $('modalOk').onclick = () => $('modal').classList.add('hidden');
   $('exportBtn').onclick = () => {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }));
+    let face = []; try { face = JSON.parse(localStorage.getItem('ascend.face.v1')) || []; } catch {}
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ ...S, face }, null, 2)], { type: 'application/json' }));
     a.download = `ascend-backup-${dayStr()}.json`; a.click();
   };
   $('importBtn').onclick = () => $('importFile').click();
@@ -429,7 +457,9 @@ function init() {
       const data = JSON.parse(await f.text());
       if (!Array.isArray(data.quests) || typeof data.points !== 'number') throw new Error('bad file');
       if (!confirm('Replace all current data with this backup?')) return;
-      S = Object.assign(fresh(), data); save(); render(); toast('Backup restored');
+      if (Array.isArray(data.face)) { try { localStorage.setItem('ascend.face.v1', JSON.stringify(data.face)); } catch {} }
+      delete data.face;
+      S = Object.assign(fresh(), data); save(); render(); toast('Backup restored (reload to refresh the Face timeline)');
     } catch { toast('That file is not an Ascend backup'); }
     e.target.value = '';
   };
@@ -448,6 +478,9 @@ function init() {
   }
 }
 init();
+// Shared with face.js.
+window.Ascend = { state: () => S, save, render, addLog, toast, modal, uid, dayStr, RANKS, STATS };
 </script>
+<script type="module" src="face.js"></script>
 </body>
 </html>

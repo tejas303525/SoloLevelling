@@ -22,15 +22,37 @@ It is one static web page. Data is stored in your browser (localStorage); nothin
 - **Daily quests** reset at local midnight. Clearing on consecutive days builds a streak worth +10% points per day (max +50%).
 - **Penalties**: each missed daily costs 50% of its points. At most the last 7 days are charged. Points can go negative.
 - **Reward shop**: add your own treats with a point cost and redeem them.
-- **Log, export and import** of your data as JSON.
+- **Face tab** (lookmaxxing):
+  - *On-device scan* with MediaPipe Face Landmarker (478 points). It reports face shape, symmetry, facial thirds, canthal tilt, eye spacing, nose, mouth and lip ratios, and a 1–10 **proportion score**, then gives rule-based tips (haircut, beard and glasses for your face shape, plus skincare, sleep and posture). The photo never leaves the phone.
+  - *AI analysis* (optional): sends the photo to Claude (`claude-opus-5-5`) using **your own API key**, stored only on the device. It returns an overall 1–10 score with its reasoning, observations on skin, hair, grooming and style, and a plan. Cost is roughly a few cents per run.
+  - Every suggestion has **+ Quest**, which turns it into a quest with a rank, stat and daily flag.
+  - *Progress timeline*: a small thumbnail plus the results of each scan, kept in localStorage.
+  - Tips for accurate results: a front-facing photo, head level, the same light each time.
+- **Log, export and import** of your data as JSON (face timeline included).
 
 Tune any of these numbers at the top of the `<script>` in `index.html`.
+
+## Files
+
+| Path | What |
+|---|---|
+| `index.html` | App, quests, levels, shop |
+| `face.js` | Face tab |
+| `vendor/` | MediaPipe Tasks Vision 1.4.0 (bundle + wasm) and the Anthropic TypeScript SDK 1.20.0 bundled for the browser |
+| `models/face_landmarker.task` | MediaPipe face landmark model |
+
+All dependencies are vendored, so the app works offline after the first load and loads nothing from third-party CDNs.
+
+## Caveats
+
+- Face-shape thresholds and the proportion score are heuristics from classic proportion ratios. They are not validated science, so treat them as rough guides. The same photo setup each month matters more than any single number.
+- Calling the API from the browser puts your key in the page's storage. Use a key with a low spending limit set in the Anthropic Console.
 
 ## Run locally
 
 ```bash
 python -m http.server 8000
-# open http://localhost:8000
+# open http://localhost:8000  (needs a server: opening index.html as a file won't load the face model)
 ```
 
 ## Put it on your phone (GitHub Pages)
