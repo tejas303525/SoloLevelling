@@ -1,0 +1,11 @@
+{
+  "name": "Ascend",
+  "short_name": "Ascend",
+  "description": "Turn your tasks into quests, earn points and redeem them for rewards.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070b16",
+  "theme_color": "#070b16",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
