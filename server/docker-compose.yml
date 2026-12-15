@@ -1,0 +1,63 @@
+# Ascend central server: API (Ubuntu 24.04 image) + PostgreSQL 16.
+#   cp .env.example .env   # then fill in the secrets
+#   docker compose up -d --build
+name: ascend
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ascend
+      POSTGRES_USER: ascend
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ascend -d ascend"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+    # No ports: the database is reachable only from the API container.
+
+  api:
+    build: .
+    image: ascend-api:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://ascend:${POSTGRES_PASSWORD}@db:5432/ascend
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://tejas303525.github.io}
+      DOCS_ENABLED: ${DOCS_ENABLED:-false}
+    ports:
+      # Bound to this machine only. Reach it from your phone through a tunnel (see README).
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    networks: [internal, public]
+
+  # Optional: Cloudflare Tunnel for a public HTTPS address without opening router ports.
+  # Start with: docker compose --profile tunnel up -d
+  tunnel:
+    image: cloudflare/cloudflared:2025.11.1
+    profiles: [tunnel]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on: [api]
+    networks: [public]
+
+volumes:
+  pgdata:
+
+networks:
+  internal:
+    internal: true
+  public:

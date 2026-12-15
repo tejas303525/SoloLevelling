@@ -29,6 +29,7 @@ It is one static web page. Data is stored in your browser (localStorage); nothin
   - *Progress timeline*: a small thumbnail plus the results of each scan, kept in localStorage.
   - Tips for accurate results: a front-facing photo, head level, the same light each time.
 - **Log, export and import** of your data as JSON (face timeline included).
+- **Party tab (optional server):** an account with invite-only sign-up, sync between devices, parties with a leaderboard and shared quests, and an admin panel. You host the server yourself with Docker. See [`server/README.md`](server/README.md).
 
 Tune any of these numbers at the top of the `<script>` in `index.html`.
 
@@ -38,6 +39,8 @@ Tune any of these numbers at the top of the `<script>` in `index.html`.
 |---|---|
 | `index.html` | App, quests, levels, shop |
 | `face.js` | Face tab |
+| `sync.js` | Party tab: account, sync, parties, admin |
+| `server/` | Self-hosted API (FastAPI on Ubuntu 24.04) + PostgreSQL, Docker Compose |
 | `vendor/` | MediaPipe Tasks Vision 1.4.0 (bundle + wasm) and the Anthropic TypeScript SDK 1.20.0 bundled for the browser |
 | `models/face_landmarker.task` | MediaPipe face landmark model |
 

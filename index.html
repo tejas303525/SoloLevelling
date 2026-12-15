@@ -66,7 +66,7 @@
   nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: rgba(7,11,22,.96);
     border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
   nav button { flex: 1; border: 0; border-radius: 0; background: transparent; padding: 14px 0; color: var(--muted);
-    letter-spacing: .1em; font-size: 12px; text-transform: uppercase; }
+    letter-spacing: .06em; font-size: 11px; text-transform: uppercase; }
   nav button.on { color: var(--glow); text-shadow: 0 0 8px var(--glow); }
   .hidden { display: none !important; }
   .log { font-size: 13px; padding: 6px 0; border-bottom: 1px solid #16285a; display: flex; gap: 8px; }
@@ -175,6 +175,13 @@
     </div>
   </section>
 
+  <!-- PARTY / ACCOUNT -->
+  <section id="tab-party" class="hidden">
+    <div class="win" id="acctWin"></div>
+    <div id="partyArea"></div>
+    <div id="adminArea"></div>
+  </section>
+
   <!-- LOG -->
   <section id="tab-log" class="hidden">
     <div class="win">
@@ -199,6 +206,7 @@
   <button data-tab="quests">Quests</button>
   <button data-tab="shop">Shop</button>
   <button data-tab="face">Face</button>
+  <button data-tab="party">Party</button>
   <button data-tab="log">Log</button>
 </nav>
 
@@ -247,7 +255,13 @@ function load() {
   try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch { S = fresh(); }
   S = Object.assign(fresh(), S);
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('Could not save data'); } }
+// silent=true: store locally without telling the sync module (used when applying server data).
+function save(silent) {
+  if (!silent) S.updatedAt = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('Could not save data'); }
+  if (!silent && window.AscendSync) window.AscendSync.onSave();
+}
+function replaceState(data) { S = Object.assign(fresh(), data); save(true); render(); }
 const uid = () => Math.random().toString(36).slice(2, 10);
 function addLog(text, delta = 0) {
   S.log.unshift({ ts: Date.now(), text, delta });
@@ -479,8 +493,9 @@ function init() {
 }
 init();
 // Shared with face.js.
-window.Ascend = { state: () => S, save, render, addLog, toast, modal, uid, dayStr, RANKS, STATS };
+window.Ascend = { state: () => S, save, replaceState, render, addLog, toast, modal, uid, dayStr, RANKS, STATS };
 </script>
 <script type="module" src="face.js"></script>
+<script type="module" src="sync.js"></script>
 </body>
 </html>

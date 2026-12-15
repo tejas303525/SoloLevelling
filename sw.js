@@ -1,6 +1,6 @@
 // Caches the app so it opens offline. Bump VERSION when you change any file.
-const VERSION = 'ascend-v2';
-const FILES = ['./', 'index.html', 'face.js', 'manifest.json', 'icon.svg', 'vendor/vision_bundle.mjs', 'vendor/anthropic.mjs'];
+const VERSION = 'ascend-v3';
+const FILES = ['./', 'index.html', 'face.js', 'sync.js', 'manifest.json', 'icon.svg', 'vendor/vision_bundle.mjs', 'vendor/anthropic.mjs'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)));

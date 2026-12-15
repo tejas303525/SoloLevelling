@@ -11,7 +11,7 @@ const MODEL = 'claude-opus-5-5';
 /* ---------- Storage ---------- */
 function loadEntries() { try { return JSON.parse(localStorage.getItem(FACE_KEY)) || []; } catch { return []; } }
 function saveEntries(list) {
-  try { localStorage.setItem(FACE_KEY, JSON.stringify(list)); return true; }
+  try { localStorage.setItem(FACE_KEY, JSON.stringify(list)); window.AscendSync?.onFaceSave(); return true; }
   catch { A.toast('Storage full: delete old photos or export a backup'); return false; }
 }
 const getKey = () => { try { return localStorage.getItem(KEY_KEY) || ''; } catch { return ''; } };
@@ -294,7 +294,7 @@ function renderResult() {
   box.innerHTML = html;
 }
 
-function renderTimeline() {
+export function renderTimeline() {
   const list = loadEntries();
   $('faceTimeline').innerHTML = list.length ? list.map(e => `<div class="quest">
       <img src="${e.thumb}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:4px;border:1px solid #1d3a7a">
@@ -386,7 +386,7 @@ function init() {
     else if (t.dataset.addq) addQuestFrom(t.dataset.addq);
     else if (t.dataset.fdel) {
       if (!confirm('Delete this photo and its results?')) return;
-      saveEntries(loadEntries().filter(x => x.id !== t.dataset.fdel)); renderTimeline();
+      saveEntries(loadEntries().filter(x => x.id !== t.dataset.fdel)); window.AscendSync?.onFaceDelete(t.dataset.fdel); renderTimeline();
     } else if (t.dataset.fview) {
       const en = loadEntries().find(x => x.id === t.dataset.fview); if (!en) return;
       // Only the thumbnail is stored, so show results with the small image.
@@ -404,3 +404,5 @@ function init() {
   renderTimeline();
 }
 init();
+
+window.AscendFace = { renderTimeline };
